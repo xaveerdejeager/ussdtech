@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USSDtech Infrastructure Limited | Offline USSD Payment Infrastructure</title>
+  <style>
+    :root { --bg: #0B1120; --surface: #111827; --surface-light: #1E293B; --border: #1F2937; --text: #F8FAFC; --muted: #94A3B8; --accent: #10B981; --accent-hover: #059669; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .topbar { border-bottom: 1px solid var(--border); background: rgba(11, 17, 32, 0.96); position: sticky; top: 0; z-index: 50; }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.05rem; }
+    .brand-badge { background: var(--accent); color: #06281E; font-family: monospace; font-weight: 700; padding: 6px 10px; border-radius: 8px; font-size: 0.9rem; }
+    .nav-links { display: flex; align-items: center; gap: 28px; font-size: 0.92rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem; cursor: pointer; border: none; }
+    .btn-primary { background: var(--accent); color: #06281E; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--surface-light); color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); }
+    .hero { padding: 72px 0 80px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+    .trust-pill { display: inline-flex; align-items: center; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin-bottom: 20px; }
+    .hero-title { font-size: 2.6rem; line-height: 1.15; font-weight: 800; margin-bottom: 20px; }
+    .hero-sub { font-size: 1.08rem; color: var(--muted); margin-bottom: 32px; max-width: 560px; }
+    .code-inline { font-family: monospace; color: #34D399; background: rgba(16, 185, 129, 0.1); padding: 2px 7px; border-radius: 5px; font-weight: 700; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .phone-card { background: linear-gradient(180deg, #162033 0%, #0F172A 100%); border: 1px solid #26334D; border-radius: 28px; padding: 24px; max-width: 340px; margin: 0 auto; }
+    .phone-speaker { width: 48px; height: 5px; background: #334155; border-radius: 99px; margin: 0 auto 20px; }
+    .ussd-modal { background: #F8FAFC; color: #0F172A; border-radius: 14px; padding: 20px; font-family: monospace; font-size: 0.85rem; }
+    .ussd-header { font-weight: 700; border-bottom: 1px solid #E2E8F0; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; color: #065F46; }
+    .ussd-list { list-style: none; display: grid; gap: 8px; margin-bottom: 14px; }
+    .ussd-input { border-bottom: 2px solid #10B981; padding: 4px 0; color: #64748B; font-size: 0.8rem; }
+    .ussd-footer { display: flex; justify-content: flex-end; gap: 16px; margin-top: 14px; font-weight: 700; font-size: 0.8rem; color: #059669; }
+    .network-tag { text-align: center; margin-top: 16px; font-size: 0.78rem; color: var(--muted); }
+    .section-block { padding: 72px 0; border-top: 1px solid var(--border); }
+    .section-head { max-width: 640px; margin-bottom: 44px; }
+    .section-tag { color: var(--accent); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .sec-title { font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+    .section-head p { color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .step-num { font-family: monospace; color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-bottom: 12px; }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+    .bottom-bar { border-top: 1px solid var(--border); background: #070B14; padding: 56px 0 40px; font-size: 0.9rem; color: var(--muted); }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; margin-bottom: 36px; }
+    .footer-title { color: var(--text); font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+    .footer-meta p { margin-bottom: 6px; }
+    .policy-links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 16px; }
+    .policy-links button { background: none; border: none; color: #34D399; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+    .copyright { border-top: 1px solid var(--border); padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.active { display: flex; }
+    .modal-box { background: var(--surface); border: 1px solid var(--surface-light); border-radius: 16px; max-width: 640px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 28px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+    .modal-close { background: var(--surface-light); color: var(--text); border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
+    .modal-box p { color: var(--muted); margin-bottom: 12px; font-size: 0.92rem; }
+    @media (max-width: 860px) { .hero, .grid-3, .footer-grid { grid-template-columns: 1fr; } .hero-title { font-size: 2.15rem; } .nav-links { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container nav">
+      <a href="#" class="brand"><span class="brand-badge">*384#</span><span>USSDtech Infrastructure Limited</span></a>
+      <div class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#compliance">Security &amp; Compliance</a>
+        <a href="#contact">Corporate Info</a>
+      </div>
+      <a href="https://www.loom.com/share/cb262d5f69984a5b987f18c7b0f9ba21" target="_blank" rel="noopener" class="btn btn-primary">Watch Live Demo</a>
+    </div>
+  </div>
+  <div class="container hero">
+    <div>
+      <div class="trust-pill">CAC Registered Fintech Infrastructure &bull; RC: 10070585</div>
+      <div class="hero-title">Offline USSD Payments &amp; Digital Savings for Every Nigerian Phone.</div>
+      <p class="hero-sub">Dial <span class="code-inline">*384*51117#</span> on any mobile device to create a PIN-secured wallet, fund via dedicated Naira virtual accounts, and send instant name-verified payouts&mdash;with zero smartphone or mobile data required.</p>
+      <div class="hero-actions">
+        <a href="https://www.loom.com/share/cb262d5f69984a5b987f18c7b0f9ba21" target="_blank" rel="noopener" class="btn btn-primary">Watch 60s USSD Demo</a>
+        <a href="#contact" class="btn btn-outline">Partner With Us</a>
+      </div>
+    </div>
+    <div>
+      <div class="phone-card">
+        <div class="phone-speaker"></div>
+        <div class="ussd-modal">
+          <div class="ussd-header"><span>USSD Dollar ($USSD)</span><span>*384*51117#</span></div>
+          <ul class="ussd-list">
+            <li>1. Fund Wallet (Virtual Acct)</li>
+            <li>2. Send Money (P2P / Merchant)</li>
+            <li>3. Withdraw to Nigerian Bank</li>
+            <li>4. Check Balance &amp; PIN</li>
+          </ul>
+          <div class="ussd-input">Enter option (1&ndash;4)...</div>
+          <div class="ussd-footer"><span>CANCEL</span><span>SEND</span></div>
+        </div>
+        <div class="network-tag">Works Offline &bull; MTN &bull; Airtel &bull; Glo &bull; 9mobile</div>
+      </div>
+    </div>
+  </div>
+  <div id="how-it-works" class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Infrastructure</div>
+        <div class="sec-title">Built for High-Velocity Nigerian Commerce</div>
+        <p>Designed for market traders, POS agents, and everyday Nigerians who need reliable digital transactions without internet barriers.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">01 / ZERO INTERNET</div>
+          <div class="card-title">Instant USSD Onboarding</div>
+          <p>First-time callers dial <span class="code-inline">*384*51117#</span> and set a 4-digit PIN to activate their wallet immediately on any basic feature phone or smartphone.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">02 / VIRTUAL ACCOUNTS</div>
+          <div class="card-title">Seamless Naira Funding</div>
+          <p>Each verified user receives a dedicated Naira virtual account powered by licensed banking partners for instant bank transfer and POS deposits.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">03 / NAME-LOCKED PAYOUTS</div>
+          <div class="card-title">Direct Bank Settlement</div>
+          <p>Withdrawals settle directly to Nigerian bank accounts via automated NIP transfers strictly matched to the user&rsquo;s verified NIN/BVN identity.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="compliance" class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Security &amp; Governance</div>
+        <div class="sec-title">Compliance-First Financial Architecture</div>
+        <p>USSDtech Infrastructure Limited enforces strict KYC, identity binding, and audit controls aligned with Nigerian banking regulations.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">LICENSED RAILS</div>
+          <div class="card-title">CBN-Licensed Partner Custody</div>
+          <p>All Naira collections, virtual accounts, and interbank NIP payouts operate strictly through CBN-licensed Microfinance Bank and PSP infrastructure partners.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">IDENTITY &amp; KYC</div>
+          <div class="card-title">NIN / BVN &amp; SIM Binding</div>
+          <p>Real-time NIN/BVN verification and name-enquiry locks block third-party withdrawals and protect users against unauthorized SIM-swap transfers.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">AUDITABILITY</div>
+          <div class="card-title">Idempotent Ledger Controls</div>
+          <p>Every USSD session is protected by encrypted PIN authorization, unique idempotency keys, and immutable transaction audit logging.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="contact" class="bottom-bar">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-meta">
+          <div class="footer-title">USSDtech Infrastructure Limited</div>
+          <p><b>RC Number:</b> 10070585 (Incorporated in Nigeria)</p>
+          <p><b>Registered Office:</b> No. 2A, Mathew Ayadju Street, Alemu, Aiyetoro, Agbara, Ojo, Lagos, Nigeria</p>
+          <p><b>Email:</b> tiimmysdickson@gmail.com | <b>Phone:</b> +234 903 441 9802</p>
+          <div class="policy-links">
+            <button type="button" onclick="openModal('privacy')">Privacy Policy</button>
+            <button type="button" onclick="openModal('terms')">Terms of Service</button>
+            <button type="button" onclick="openModal('aml')">AML/CFT Compliance Policy</button>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Regulatory &amp; Partner Notice</div>
+          <p>USSDtech Infrastructure Limited provides USSD software and financial technology infrastructure. Banking, virtual account issuance, and payment settlement services are provided in partnership with licensed financial institutions regulated by the Central Bank of Nigeria (CBN).</p>
+        </div>
+      </div>
+      <div class="copyright">
+        <span>&copy; 2026 USSDtech Infrastructure Limited (RC: 10070585). All rights reserved.</span>
+        <span>Lagos, Nigeria</span>
+      </div>
+    </div>
+  </div>
+  <div id="policyModal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="modal-top"><b id="modalTitle">Policy</b><button type="button" class="modal-close" onclick="closeModal()">Close</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <script>
+    var policies = {
+      privacy: { title: "Privacy Policy - USSDtech Infrastructure Limited", body: "<p><b>Effective Date:</b> December 2026 | <b>Entity:</b> USSDtech Infrastructure Limited (RC: 10070585)</p><p>We collect and process only the minimum personal data required to deliver secure USSD payment services in compliance with the Nigeria Data Protection Act (NDPA), including mobile phone number (MSISDN), NIN/BVN verification status, and transaction audit records.</p>" },
+      terms: { title: "Terms of Service - USSDtech Infrastructure Limited", body: "<p><b>Entity:</b> USSDtech Infrastructure Limited (RC: 10070585), No. 2A, Mathew Ayadju Street, Alemu, Aiyetoro, Agbara, Ojo, Lagos, Nigeria.</p><p>Users must safeguard their 4-digit USSD PIN and complete valid NIN/BVN verification prior to accessing deposit or bank payout features. Outbound bank withdrawals are permitted strictly to Nigerian bank accounts matching the verified account holder legal name.</p>" },
+      aml: { title: "AML/CFT Compliance Policy - USSDtech Infrastructure Limited", body: "<p>USSDtech Infrastructure Limited enforces strict Anti-Money Laundering and Combating the Financing of Terrorism (AML/CFT) controls aligned with CBN AML/CFT Regulations and the Money Laundering (Prevention and Prohibition) Act, 2022.</p><p>Controls include mandatory NIN/BVN identity verification, SIM-to-identity binding, name-matched bank payout restrictions, CBN-tiered daily transaction limits, and automated velocity monitoring.</p>" }
+    };
+    function openModal(key) { document.getElementById('modalTitle').innerText = policies[key].title; document.getElementById('modalBody').innerHTML = policies[key].body; document.getElementById('policyModal').classList.add('active'); }
+    function closeModal() { document.getElementById('policyModal').classList.remove('active'); }
+  </script>
+</body>
+</html>
