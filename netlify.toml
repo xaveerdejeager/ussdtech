@@ -1,0 +1,3 @@
+[build]
+  # The site is a single static page stored in blob/main; no build step is needed.
+  publish = "blob/main"
